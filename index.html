@@ -822,6 +822,7 @@ details.spice-details summary { padding: 14px 0; }
         <input class="search" id="ingSearch" type="search" placeholder="Поиск по названию…" autocomplete="off" aria-label="Поиск по названию">
         <select class="select" id="ingCat" aria-label="Категория"></select>
         <select class="select" id="ingEff" aria-label="Эффект"></select>
+        <button class="btn btn-sm" id="ingReset">Сбросить</button>
       </div>
       <div class="table-wrap">
         <table class="tbl" id="ingTable"></table>
@@ -2109,16 +2110,20 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
   }
 
   function addMaterial(id) {
+    return addMaterialMultiple(id, 1);
+  }
+
+  function addMaterialMultiple(id, n) {
     if (!byId.get(id)) return false;
-    var idx = state.activeSlot;
-    if (idx == null) idx = state.slots.indexOf(null);
-    if (idx < 0) {
-      toast('Все 5 слотов заняты. Нажмите на слот, чтобы заменить ингредиент.');
+    var empty = [];
+    state.slots.forEach(function (x, i) { if (!x) empty.push(i); });
+    var toFill = empty.slice(0, n);
+    if (!toFill.length) {
+      toast('Все 5 слотов заняты.');
       return false;
     }
-    state.slots[idx] = id;
-    var next = state.slots.findIndex(function (x, i) { return i > idx && !x; });
-    if (next < 0) next = state.slots.findIndex(function (x) { return !x; });
+    toFill.forEach(function (i) { state.slots[i] = id; });
+    var next = state.slots.findIndex(function (x) { return !x; });
     state.activeSlot = next >= 0 ? next : null;
     renderAll();
     persist();
@@ -2206,7 +2211,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
   var LS_STATE = 'totk-calc-state-v1';
   var LS_FAVS = 'totk-calc-favs-v1';
   var LS_HIST = 'totk-calc-history-v1';
-  var HIST_MAX = 20;
+  var HIST_MAX = 5;
 
   function lsGet(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -2602,7 +2607,16 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     });
     $('#pickerList').addEventListener('click', function (e) {
       var b = e.target.closest('[data-id]');
-      if (b) addMaterial(b.dataset.id);
+      if (!b) return;
+      var plus = e.target.closest('.pick-plus');
+      if (plus) {
+        var n = prompt('Сколько штук добавить?', '1');
+        var num = parseInt(n, 10);
+        if (!(num >= 1)) num = 1;
+        addMaterialMultiple(b.dataset.id, num);
+      } else {
+        addMaterial(b.dataset.id);
+      }
     });
 
     $('#resultPanel').addEventListener('click', function (e) {
@@ -2638,6 +2652,15 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     });
     $('#ingEff').addEventListener('change', function (e) {
       state.ingEff = e.target.value;
+      renderIngTable();
+      persist();
+    });
+    $('#ingReset').addEventListener('click', function () {
+      state.ingSearch = '';
+      state.ingCat = 'all';
+      state.ingEff = 'all';
+      state.ingSort = { key: 'name', dir: 1 };
+      syncIngFromState();
       renderIngTable();
       persist();
     });
