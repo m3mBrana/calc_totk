@@ -289,7 +289,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px calc(24px + var(--safe-r
 .chip:hover { color: var(--txt); border-color: #3b5278; }
 .chip.active { color: #1b1608; background: var(--gold); border-color: var(--gold); }
 
-.picker-list { max-height: 438px; overflow: auto; border-top: 1px solid rgba(34,49,74,.7); }
+.picker-list { max-height: 438px; overflow: auto; border-top: 1px solid rgba(34,49,74,.7); content-visibility: auto; contain-intrinsic-size: 1px 200px; }
 .picker-list::-webkit-scrollbar { width: 9px; }
 .picker-list::-webkit-scrollbar-thumb { background: #263a58; border-radius: 8px; }
 .pick {
@@ -1426,6 +1426,15 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
+  function debounce(fn, wait) {
+    var timer = null;
+    return function () {
+      var args = arguments, ctx = this;
+      clearTimeout(timer);
+      timer = setTimeout(function () { fn.apply(ctx, args); }, wait);
+    };
+  }
+
   var byId = new Map();
   var idByEn = new Map();
   DATA.materials.forEach(function (m) {
@@ -1746,7 +1755,6 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
         '<div class="pick-side">' + sideFor(m) + '</div>' +
         '<div class="pick-plus">+</div></button>';
     }).join('');
-    persist();
   }
 
   function baseCrit(n) {
@@ -1951,7 +1959,6 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
 
     $('#ingTable').innerHTML = head + body;
     $('#ingCount').textContent = list.length + ' из ' + DATA.materials.length;
-    persist();
   }
 
   function recipeSummary(r) {
@@ -2114,6 +2121,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     if (next < 0) next = state.slots.findIndex(function (x) { return !x; });
     state.activeSlot = next >= 0 ? next : null;
     renderAll();
+    persist();
     return true;
   }
 
@@ -2121,6 +2129,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     state.slots[i] = null;
     state.activeSlot = i;
     renderAll();
+    persist();
   }
 
   function loadIds(ids) {
@@ -2131,6 +2140,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     var next = state.slots.findIndex(function (x) { return !x; });
     state.activeSlot = next >= 0 ? next : null;
     renderAll();
+    persist();
   }
 
   function loadPreset(id) {
@@ -2554,6 +2564,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
       if (slot) {
         state.activeSlot = Number(slot.dataset.slot);
         renderSlots();
+        persist();
       }
     });
     $('#slots').addEventListener('keydown', function (e) {
@@ -2563,6 +2574,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
       e.preventDefault();
       state.activeSlot = Number(slot.dataset.slot);
       renderSlots();
+      persist();
     });
 
     $('#quickPresets').addEventListener('click', function (e) {
@@ -2570,13 +2582,15 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
       if (b) loadPreset(b.dataset.preset);
     });
 
-    $('#pickerSearch').addEventListener('input', function (e) {
+    $('#pickerSearch').addEventListener('input', debounce(function (e) {
       state.pickerSearch = e.target.value;
       renderPicker();
-    });
+      persist();
+    }, 120));
     $('#pickerCat').addEventListener('change', function (e) {
       state.pickerCat = e.target.value;
       renderPicker();
+      persist();
     });
     $('#pickerChips').addEventListener('click', function (e) {
       var b = e.target.closest('[data-picker-eff]');
@@ -2584,6 +2598,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
       state.pickerEff = b.dataset.pickerEff;
       $$('.chip', $('#pickerChips')).forEach(function (c) { c.classList.toggle('active', c === b); });
       renderPicker();
+      persist();
     });
     $('#pickerList').addEventListener('click', function (e) {
       var b = e.target.closest('[data-id]');
@@ -2600,6 +2615,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
         state.slots = [null, null, null, null, null];
         state.activeSlot = 0;
         renderAll();
+        persist();
         toast('Котёл очищен');
         return;
       }
@@ -2610,17 +2626,20 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
       else if (act === 'fav') toggleFavorite();
     });
 
-    $('#ingSearch').addEventListener('input', function (e) {
+    $('#ingSearch').addEventListener('input', debounce(function (e) {
       state.ingSearch = e.target.value;
       renderIngTable();
-    });
+      persist();
+    }, 120));
     $('#ingCat').addEventListener('change', function (e) {
       state.ingCat = e.target.value;
       renderIngTable();
+      persist();
     });
     $('#ingEff').addEventListener('change', function (e) {
       state.ingEff = e.target.value;
       renderIngTable();
+      persist();
     });
     $('#ingTable').addEventListener('click', function (e) {
       var th = e.target.closest('th[data-sort]');
@@ -2629,6 +2648,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
         if (state.ingSort.key === key) state.ingSort.dir *= -1;
         else state.ingSort = { key: key, dir: 1 };
         renderIngTable();
+        persist();
         return;
       }
       var add = e.target.closest('[data-add]');
