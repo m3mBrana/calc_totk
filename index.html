@@ -220,6 +220,68 @@ main { max-width: 1180px; margin: 0 auto; padding: 22px calc(24px + var(--safe-r
 
 /* ---------- slots ---------- */
 .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; padding: 0 18px 18px; }
+
+/* ---------- липкая панель котла + быстрый ввод ---------- */
+.cauldron-sticky {
+  position: sticky;
+  top: calc(48px + var(--safe-top));
+  z-index: 20;
+  background: linear-gradient(180deg, rgba(20,32,53,.97), rgba(14,23,38,.97));
+  backdrop-filter: blur(10px);
+}
+.cauldron-sticky .panel-head { padding-top: 10px; }
+.cauldron-sticky .panel-head h2 { font-size: 15px; }
+.cauldron-sticky .panel-head p { font-size: 11px; margin-top: 1px; }
+
+.quick-add { position: relative; margin: 6px 18px 4px; }
+.quick-add-input { width: 100%; background: #0a1320; border: 1px solid var(--line2); color: var(--txt);
+  border-radius: 10px; padding: 7px 34px 7px 12px; outline: none; font-size: 12px; box-sizing: border-box; }
+.quick-add-qty { width: 44px; padding: 7px 10px; background: #0a1320; border: 1px solid var(--line2); color: var(--txt);
+  border-radius: 10px; outline: none; font-size: 12px; text-align: center; margin-top: 6px; }
+@media (min-width: 701px) { .quick-add-qty { position: absolute; right: 66px; top: 0; bottom: 0; margin: 0; } }
+.quick-add-list {
+  position: absolute; top: 100%; left: 0; right: 0; max-height: 240px; overflow: auto; margin-top: 4px;
+  background: rgba(7,11,17,.94); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+  z-index: 25;
+}
+.quick-add-list.hidden { display: none; }
+.quick-add-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid rgba(34,49,74,.45); cursor: pointer;
+}
+.quick-add-item:last-child { border-bottom: 0; }
+.quick-add-item:hover { background: rgba(94,234,212,.06); }
+.quick-add-item .item-visual { width: 26px; height: 26px; }
+.quick-add-item b { font-size: 11.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.quick-add-item small { font-size: 9.5px; color: var(--dim2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.quick-recents { margin: 4px 18px 8px; }
+.quick-recents-label { font-size: 9px; color: var(--dim2); text-transform: uppercase; letter-spacing: .1em; font-weight: 800; margin-bottom: 6px; padding-left: 2px; }
+.recents-wrap { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.recents-wrap::-webkit-scrollbar { height: 6px; }
+.recents-wrap::-webkit-scrollbar-thumb { background: #263a58; border-radius: 4px; }
+.recent-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.03); color: var(--txt);
+  font-size: 11px; font-weight: 750; cursor: pointer; white-space: nowrap;
+}
+.recent-chip:hover { border-color: var(--gold); background: rgba(244,201,93,.07); }
+.recent-chip .item-visual { width: 22px; height: 22px; }
+
+/* ---------- подгон под липкую панель ---------- */
+.cauldron-sticky .quick { padding: 0 18px 6px; }
+.cauldron-sticky .slots { padding: 0 18px 14px; }
+
+@media (max-width: 700px) {
+  .cauldron-sticky { top: calc(42px + var(--safe-top)); }
+  .cauldron-sticky .panel-head { padding-top: 8px; }
+  .quick-add-qty { position: static; width: 44px; margin-top: 6px; margin-left: 8px; }
+  .slots { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 12px 14px; }
+  .cauldron-sticky .slots { padding: 0 12px 10px; }
+}
+@media (max-width: 430px) {
+  .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cauldron-sticky .slot-name { font-size: 10px; max-height: 3em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+}
 .slot {
   position: relative;
   min-height: 112px;
@@ -597,59 +659,6 @@ body.has-bar main { padding-bottom: calc(122px + var(--safe-bottom)); }
 body.has-bar .foot { padding-bottom: calc(112px + var(--safe-bottom)); }
 body.has-bar .toast { bottom: calc(84px + var(--safe-bottom)); }
 
-/* ---------- плавающая панель котла ---------- */
-.cauldron-panel {
-  position: fixed; right: 16px; top: 90px; z-index: 50;
-  width: 320px; max-width: 92vw;
-  background: linear-gradient(180deg, rgba(20,32,53,.94), rgba(14,23,38,.96));
-  border: 1px solid var(--line); border-radius: var(--r);
-  box-shadow: var(--shadow); color: var(--txt);
-  font-size: 12.5px; display: flex; flex-direction: column; gap: 10px;
-  padding: 12px; transform: translateX(0); transition: transform .2s ease;
-}
-.cauldron-panel.hidden { transform: translateX(120%); pointer-events: none; opacity: 0; }
-.cauldron-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.cauldron-title { font-weight: 800; font-size: 14px; letter-spacing: -.01em; }
-.cauldron-title b { color: var(--gold); }
-.cauldron-close {
-  width: 28px; height: 28px; padding: 0; border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.16); background: rgba(7,11,17,.82);
-  color: var(--dim); font-size: 20px; font-weight: 700; line-height: 1;
-  cursor: pointer; display: grid; place-items: center;
-}
-.cauldron-close:hover { color: var(--txt); border-color: var(--line2); }
-.cauldron-slots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; max-height: 220px; overflow: auto; }
-.cauldron-slot {
-  position: relative; border: 1px dashed #2b3d5c; border-radius: 10px;
-  background: rgba(255,255,255,.015); padding: 8px 7px;
-  display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center;
-}
-.cauldron-slot.filled { border-style: solid; border-color: var(--line2); background: linear-gradient(160deg, rgba(31,49,79,.75), rgba(17,28,46,.85)); }
-.cauldron-slot .slot-x {
-  position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; padding: 0;
-  border: 1px solid rgba(255,255,255,.16); border-radius: 50%; background: rgba(7,11,17,.82);
-  color: var(--dim); font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer;
-  display: grid; place-items: center;
-}
-.cauldron-slot .slot-x:hover { color: var(--red); border-color: var(--red); }
-.cauldron-slot .slot-ico { min-height: 34px; display: grid; place-items: center; line-height: 1; }
-.cauldron-slot .slot-name { font-size: 10px; font-weight: 750; line-height: 1.2; max-width: 120px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.cauldron-slot.empty { color: var(--dim2); font-size: 10px; }
-.cauldron-add { display: flex; flex-direction: column; gap: 6px; }
-.cauldron-add select, .cauldron-add input {
-  background: #0a1320; border: 1px solid var(--line2); color: var(--txt);
-  border-radius: 10px; padding: 7px 10px; outline: none; font-size: 12px;
-}
-.cauldron-add select { flex: 1 1 auto; min-width: 0; }
-.cauldron-add input { width: 56px; flex: 0 0 auto; text-align: center; }
-.cauldron-foot { font-size: 10.5px; color: var(--dim); line-height: 1.4; border-top: 1px solid rgba(34,49,74,.55); padding-top: 8px; }
-
-@media (max-width: 700px) {
-  .cauldron-panel { right: 12px; left: 12px; top: auto; bottom: 80px; width: auto; }
-  .cauldron-slots { grid-template-columns: repeat(3, 1fr); }
-  .cauldron-add { flex-direction: row; flex-wrap: wrap; }
-  .cauldron-add input { width: auto; flex: 0 0 auto; }
-}
 .bb {
   width: 100%;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -828,14 +837,20 @@ details.spice-details summary { padding: 14px 0; }
   <section class="tab-panel active" id="tab-calc">
     <div class="layout">
       <div class="left">
-        <section class="panel">
+        <section class="panel cauldron-sticky">
           <div class="panel-head">
             <div>
               <h2>Что в котле?</h2>
-              <p>Пять слотов. Нажмите на слот, затем выберите ингредиент ниже.</p>
+              <p>Пять слотов. Нажмите на слот, чтобы выбрать ингредиент.</p>
             </div>
             <div class="count" id="slotCount">0 / 5</div>
           </div>
+          <div class="quick-add" id="quickAddWrap">
+            <input class="quick-add-input" id="quickAdd" type="search" autocomplete="off" placeholder="Быстро добавить: банан, тыква, форель…" aria-label="Быстрое добавление ингредиента">
+            <input class="quick-add-qty" id="quickAddQty" type="number" min="1" max="5" value="1" inputmode="numeric" aria-label="Количество">
+            <div class="quick-add-list" id="quickAddList"></div>
+          </div>
+          <div class="quick-recents" id="quickRecents"></div>
           <div class="quick" id="quickPresets"></div>
           <div class="slots" id="slots"></div>
         </section>
@@ -1034,20 +1049,6 @@ details.spice-details summary { padding: 14px 0; }
   </section>
 
 </main>
-
-<div class="cauldron-panel" id="cauldronPanel">
-  <div class="cauldron-head">
-    <div class="cauldron-title">Котел · <span id="cauldronCount">0 / 5</span></div>
-    <button class="cauldron-close" id="cauldronClose" title="Скрыть панель">×</button>
-  </div>
-  <div class="cauldron-slots" id="cauldronSlots"></div>
-  <div class="cauldron-add">
-    <select class="cauldron-select" id="cauldronAddSelect"></select>
-    <input type="number" class="cauldron-qty" id="cauldronAddQty" value="1" min="1" max="5">
-    <button class="btn btn-primary cauldron-add-btn" id="cauldronAddBtn">Добавить в котел</button>
-  </div>
-  <div class="cauldron-foot" id="cauldronFoot"></div>
-</div>
 
 <footer class="foot">
   <b>Как пользоваться:</b> выберите ингредиенты в калькуляторе или загрузите готовый рецепт. Названия ингредиентов — из русской локализации Tears of the Kingdom. Расчёт учитывает механику TotK: силу эффекта, время, сердца, крит, миазмы, стамину и особые рецепты.<br>
@@ -1593,7 +1594,8 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     ingSearch: '',
     ingCat: 'all',
     ingEff: 'all',
-    ingSort: { key: 'name', dir: 1 }
+    ingSort: { key: 'name', dir: 1 },
+    quickRecents: []
   };
 
   var PRESETS = [
@@ -1790,6 +1792,44 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     }).join('');
   }
 
+  function renderQuickAdd() {
+    var input = $('#quickAdd');
+    var qty = $('#quickAddQty');
+    if (!input || !qty) return;
+    var free = 5 - state.slots.filter(Boolean).length;
+    qty.max = free > 0 ? free : 1;
+    if (!qty.value || parseInt(qty.value, 10) > parseInt(qty.max, 10)) qty.value = qty.max > 0 ? qty.max : 1;
+  }
+
+  function renderQuickAddList() {
+    var input = $('#quickAdd');
+    var list = $('#quickAddList');
+    if (!input || !list) return;
+    var q = input.value.toLowerCase();
+    if (!q) { list.classList.add('hidden'); list.innerHTML = ''; return; }
+    var matches = DATA.materials.filter(function (m) {
+      return (m.name + ' ' + m.en + ' ' + m.catRu).toLowerCase().indexOf(q) >= 0;
+    }).slice(0, 8);
+    if (!matches.length) { list.classList.add('hidden'); list.innerHTML = ''; return; }
+    list.classList.remove('hidden');
+    list.innerHTML = matches.map(function (m) {
+      return '<button class="quick-add-item" data-id="' + esc(m.id) + '" type="button">' +
+        '<div class="item-visual">' + itemArt(m) + '</div>' +
+        '<div><b>' + esc(m.name) + '</b><small>' + esc(m.catRu) + ' · ' + esc(m.en) + '</small></div></button>';
+    }).join('');
+  }
+
+  function renderRecents() {
+    var host = $('#quickRecents');
+    if (!state.quickRecents.length) { host.innerHTML = ''; return; }
+    host.innerHTML = '<div class="quick-recents-label">Недавние</div>' +
+      '<div class="recents-wrap">' + state.quickRecents.map(function (id) {
+        var m = byId.get(id);
+        return '<button class="recent-chip" data-id="' + esc(id) + '" type="button" title="' + esc(m.name) + '">' +
+          '<div class="item-visual">' + itemArt(m) + '</div>' + esc(m.name) + '</button>';
+      }).join('') + '</div>';
+  }
+
   function renderSlots() {
     var host = $('#slots');
     host.innerHTML = state.slots.map(function (id, i) {
@@ -1807,66 +1847,6 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     }).join('');
     var used = state.slots.filter(Boolean).length;
     $('#slotCount').textContent = used + ' / 5';
-  }
-
-  function renderCauldron() {
-    var host = $('#cauldronPanel');
-    if (!host) return;
-    $('#cauldronCount').textContent = usedText() + ' / 5';
-    var slotsHost = $('#cauldronSlots');
-    slotsHost.innerHTML = state.slots.map(function (id, i) {
-      var m = id ? byId.get(id) : null;
-      var cls = 'cauldron-slot ' + (m ? 'filled' : 'empty');
-      if (!m) {
-        return '<div class="' + cls + '" data-cauldron-slot="' + i + '" title="Слот ' + (i + 1) + '">' +
-          '<div class="slot-empty">пусто</div></div>';
-      }
-      return '<div class="' + cls + '" data-cauldron-slot="' + i + '" title="' + esc(m.name) + '">' +
-        '<button class="slot-x" type="button" data-cauldron-remove="' + i + '" aria-label="Убрать ' + esc(m.name) + '">×</button>' +
-        '<div class="slot-ico">' + itemArt(m) + '</div>' +
-        '<div class="slot-name">' + esc(m.name) + '</div></div>';
-    }).join('');
-  }
-
-  function usedText() {
-    return state.slots.filter(Boolean).length;
-  }
-
-  function addMaterialToCauldron(id, n) {
-    if (!byId.get(id)) return false;
-    var empty = [];
-    state.slots.forEach(function (x, i) { if (!x) empty.push(i); });
-    var toFill = empty.slice(0, n);
-    if (!toFill.length) {
-      toast('Все 5 слотов заняты.');
-      return false;
-    }
-    toFill.forEach(function (i) { state.slots[i] = id; });
-    var next = state.slots.findIndex(function (x) { return !x; });
-    state.activeSlot = next >= 0 ? next : null;
-    renderAll();
-    renderCauldron();
-    persist();
-    toast('Добавлено в котел: ' + byId.get(id).name);
-    return true;
-  }
-
-  function removeFromCauldron(i) {
-    state.slots[i] = null;
-    state.activeSlot = i;
-    renderAll();
-    renderCauldron();
-    persist();
-  }
-
-  function renderCauldronSelect() {
-    var select = $('#cauldronAddSelect');
-    if (!select) return;
-    var list = DATA.materials.filter(function (m) { return !!m.eff || m.hp || m.st || m.sc || m.dr || m.fairy || m.in; });
-    list.sort(function (a, b) { return a.name.localeCompare(b.name, 'ru'); });
-    select.innerHTML = list.map(function (m) {
-      return '<option value="' + esc(m.id) + '">' + esc(m.name) + '</option>';
-    }).join('');
   }
 
   function renderPicker() {
@@ -2230,7 +2210,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
   function renderAll() {
     renderSlots();
     renderPicker();
-    renderCauldron();
+    renderRecents();
     renderResult();
   }
 
@@ -2248,15 +2228,33 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     state.slots.forEach(function (x, i) { if (!x) empty.push(i); });
     var toFill = empty.slice(0, n);
     if (!toFill.length) {
-      toast('Все 5 слотов заняты.');
-      return false;
+      // все слоты заняты — заменим активный
+      state.slots[state.activeSlot >= 0 ? state.activeSlot : 0] = id;
+      var next = (state.activeSlot >= 0 ? state.activeSlot : 0) + 1;
+      if (next >= 5) next = 0;
+      state.activeSlot = next;
+      pushRecent(id);
+      renderAll();
+      persist();
+      toast('Заменён слот: ' + byId.get(id).name);
+      return true;
     }
     toFill.forEach(function (i) { state.slots[i] = id; });
     var next = state.slots.findIndex(function (x) { return !x; });
     state.activeSlot = next >= 0 ? next : null;
+    pushRecent(id);
     renderAll();
     persist();
+    toast('Добавлено: ' + byId.get(id).name + (n > 1 ? ' ×' + n : ''));
     return true;
+  }
+
+  function pushRecent(id) {
+    var recents = state.quickRecents.slice();
+    recents = recents.filter(function (x) { return x !== id; });
+    recents.unshift(id);
+    if (recents.length > 10) recents.length = 10;
+    state.quickRecents = recents;
   }
 
   function removeSlot(i) {
@@ -2370,7 +2368,8 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
       pickerEff: effValueOk(raw.pickerEff) ? raw.pickerEff : 'all',
       ingSearch: typeof raw.ingSearch === 'string' ? raw.ingSearch.slice(0, 60) : '',
       ingCat: CAT_NAME[raw.ingCat] ? raw.ingCat : 'all',
-      ingEff: effValueOk(raw.ingEff) ? raw.ingEff : 'all'
+      ingEff: effValueOk(raw.ingEff) ? raw.ingEff : 'all',
+      quickRecents: Array.isArray(raw.quickRecents) ? raw.quickRecents.filter(function (x) { return typeof x === 'string' && byId.get(x); }).slice(0, 10) : []
     };
   }
 
@@ -2388,6 +2387,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     state.ingSearch = s.ingSearch;
     state.ingCat = s.ingCat;
     state.ingEff = s.ingEff;
+    state.quickRecents = s.quickRecents;
   }
 
   function persist() {
@@ -2400,7 +2400,8 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
       pickerEff: state.pickerEff,
       ingSearch: state.ingSearch,
       ingCat: state.ingCat,
-      ingEff: state.ingEff
+      ingEff: state.ingEff,
+      quickRecents: state.quickRecents
     }));
   }
 
@@ -2716,6 +2717,60 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
       if (b) loadPreset(b.dataset.preset);
     });
 
+    var quickAdd = $('#quickAdd');
+    var quickAddList = $('#quickAddList');
+    var quickAddQty = $('#quickAddQty');
+
+    function closeQuickAddList() { if (quickAddList) { quickAddList.classList.add('hidden'); quickAddList.innerHTML = ''; } }
+
+    if (quickAdd) {
+      quickAdd.addEventListener('input', debounce(function (e) {
+        var q = e.target.value.toLowerCase();
+        if (!q) { closeQuickAddList(); return; }
+        var matches = DATA.materials.filter(function (m) {
+          return (m.name + ' ' + m.en + ' ' + m.catRu).toLowerCase().indexOf(q) >= 0;
+        }).slice(0, 8);
+        if (!matches.length) { closeQuickAddList(); return; }
+        quickAddList.classList.remove('hidden');
+        quickAddList.innerHTML = matches.map(function (m) {
+          return '<button class="quick-add-item" data-id="' + esc(m.id) + '" type="button">' +
+            '<div class="item-visual">' + itemArt(m) + '</div>' +
+            '<div><b>' + esc(m.name) + '</b><small>' + esc(m.catRu) + ' · ' + esc(m.en) + '</small></div></button>';
+        }).join('');
+      }, 120));
+
+      quickAdd.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeQuickAddList(); return; }
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        var first = quickAddList.querySelector('.quick-add-item');
+        if (first) { addMaterialMultiple(first.dataset.id, parseInt(quickAddQty.value, 10) || 1); closeQuickAddList(); quickAdd.value = ''; }
+      });
+    }
+
+    if (quickAddList) {
+      quickAddList.addEventListener('click', function (e) {
+        var b = e.target.closest('.quick-add-item');
+        if (!b) return;
+        addMaterialMultiple(b.dataset.id, parseInt(quickAddQty.value, 10) || 1);
+        closeQuickAddList(); quickAdd.value = '';
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('#quickAddWrap')) closeQuickAddList();
+    });
+
+    if (quickAddQty) {
+      quickAddQty.addEventListener('input', renderQuickAdd);
+    }
+
+    $('#quickRecents').addEventListener('click', function (e) {
+      var b = e.target.closest('.recent-chip');
+      if (!b) return;
+      addMaterialMultiple(b.dataset.id, 1);
+    });
+
     $('#pickerSearch').addEventListener('input', debounce(function (e) {
       state.pickerSearch = e.target.value;
       renderPicker();
@@ -2738,25 +2793,6 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
       var b = e.target.closest('[data-id]');
       if (!b) return;
       addMaterial(b.dataset.id);
-    });
-
-    $('#cauldronClose').addEventListener('click', function () {
-      $('#cauldronPanel').classList.add('hidden');
-    });
-
-    $('#cauldronSlots').addEventListener('click', function (e) {
-      var rm = e.target.closest('[data-cauldron-remove]');
-      if (rm) { removeFromCauldron(Number(rm.dataset.cauldronRemove)); return; }
-    });
-
-    $('#cauldronAddBtn').addEventListener('click', function () {
-      var select = $('#cauldronAddSelect');
-      var qty = $('#cauldronAddQty');
-      var id = select.value;
-      var n = parseInt(qty.value, 10);
-      if (!(n >= 1)) n = 1;
-      addMaterialToCauldron(id, n);
-      qty.value = 1;
     });
 
     $('#resultPanel').addEventListener('click', function (e) {
@@ -2841,7 +2877,7 @@ window.__DATA__ = {"materials":[{"id":"Animal_Insect_A","en":"Hot-Footed Frog","
     renderEffectChips();
     renderQuick();
     renderAll();
-    renderCauldronSelect();
+    renderQuickAdd();
     renderIngTable();
     renderRecipes();
     fillSelect($('#finderEff'), finderEffectOptions(), null);
